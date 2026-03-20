@@ -33,6 +33,9 @@
     </UDashboardSidebar>
 
     <slot />
+
+    <!-- Session Management Modals -->
+    <ModalsSession-timeout-modal />
   </UDashboardGroup>
 </template>
 
@@ -40,22 +43,32 @@
 import type { NavigationMenuItem } from '@nuxt/ui'
 
 const activeSessionStore = useActiveSessionStore()
+const { startMonitoring, stopMonitoring } = useSessionManager()
 const route = useRoute()
-const navItems: NavigationMenuItem[][] = [
+
+const navItems = computed<NavigationMenuItem[][]>(() => [
   [
     { label: 'Dashboard', icon: 'i-lucide-layout-dashboard', to: '/dashboard', active: route.path === '/dashboard' || route.path === '/dashboard/' },
-    { label: 'Transactions', icon: 'i-lucide-arrow-left-right', to: '/dashboard/transactions', active: route.path === '/dashboard/transactions', },
-    { label: 'Transfer', icon: 'i-lucide-send', to: '/dashboard/transfer', active: route.path === '/dashboard/transfer', },
-    { label: 'Account', icon: 'i-lucide-wallet', to: '/dashboard/account', active: route.path === '/dashboard/account', },
+    { label: 'Transactions', icon: 'i-lucide-arrow-left-right', to: '/dashboard/transactions', active: route.path === '/dashboard/transactions' },
+    { label: 'Transfer', icon: 'i-lucide-send', to: '/dashboard/transfer', active: route.path === '/dashboard/transfer' },
+    { label: 'Account', icon: 'i-lucide-wallet', to: '/dashboard/account', active: route.path === '/dashboard/account' },
   ],
   [
-    { label: 'Settings', icon: 'i-lucide-settings', to: '/dashboard/settings', active: route.path === '/dashboard/settings', },
-    { label: 'Help', icon: 'i-lucide-help-circle', to: '/dashboard/help', active: route.path === '/dashboard/help', },
+    { label: 'Settings', icon: 'i-lucide-settings', to: '/dashboard/settings', active: route.path === '/dashboard/settings' },
+    { label: 'Help', icon: 'i-lucide-help-circle', to: '/dashboard/help', active: route.path === '/dashboard/help' },
   ],
-]
+])
+
+onMounted(() => {
+  startMonitoring()
+})
+
+onUnmounted(() => {
+  stopMonitoring()
+})
 
 function handleLogout() {
-  activeSessionStore.logout()
+  activeSessionStore.clearSession()
   navigateTo('/login')
 }
 </script>
